@@ -32,9 +32,11 @@ interface SongListSectionProps {
 
 const SECTION_MAPPING: Record<string, string[]> = {
   "Party Music / Top 40": ["Pop", "Top 40"],
+  "Modern Pop": ["Modern Pop"],
   "80's / 90's / Rock": ["Rock"],
   "50's / 60's / Motown": ["Motown", "Soul", "Oldies"],
   Standards: ["Jazz Standards"],
+  "Cocktail Hour / Dinner": ["Cocktail Hour"],
   Latin: ["Latin", "Salsa", "Merengue", "Reggaeton", "Pop Latino"],
   Ballads: ["Ballad"],
   "Instrumentals / Jazz": ["Instrumental", "Jazz"],
@@ -44,9 +46,11 @@ const SECTION_MAPPING: Record<string, string[]> = {
 
 const SECTION_ORDER = [
   "Party Music / Top 40",
+  "Modern Pop",
   "80's / 90's / Rock",
   "50's / 60's / Motown",
   "Standards",
+  "Cocktail Hour / Dinner",
   "Latin",
   "Ballads",
   "Instrumentals / Jazz",

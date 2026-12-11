@@ -143,6 +143,27 @@ As It Was - Harry Styles
 Yummy - Justin Bieber
 34 + 35 - Ariana Grande
 
+✨ Modern Pop
+Abracadabra - Lady Gaga
+Aperture - Harry Styles
+Azizam - Ed Sheeran
+Blessings - Calvin Harris & Clementine Douglas
+Golden - HUNTR/X
+I Just Might - Bruno Mars
+JUMP - J Balvin & Amber Mark ft. Steve Vai & Travis Barker
+Love Me To Heaven - Jonas Brothers
+Man I Need - Olivia Dean
+Midnight Sun - Zara Larsson
+Mr Electric Blue - Benson Boone
+Ocean - Calvin Harris & Jessie Reyez
+Opalite - Taylor Swift
+Sapphire - Ed Sheeran
+Save Me Tonight - Jennifer Lopez & David Guetta
+Stateside - PinkPantheress with Zara Larsson
+SWIM - BTS
+The Fate of Ophelia - Taylor Swift
+WHERE IS MY HUSBAND! - RAYE
+
 🎸 80's / 90's / Rock
 Africa - Toto
 All Mixed Up - 311
@@ -290,6 +311,14 @@ Unforgettable - Nat King Cole
 What a Wonderful World - Louis Armstrong
 Young at Heart - Tony Bennett
 
+🍸 Cocktail Hour / Dinner
+DAISIES - Justin Bieber
+God Was Showing Off - Bruno Mars
+IT MIGHT BE LOVE - Stephen Sanchez
+Lover Girl - Laufey
+So Easy (To Fall in Love) - Olivia Dean
+Someday, Somewhere - Jungle
+
 🌴 Latin
 A Dios le Pido - Juanes
 Ai Se Eu Te Pego - Michel Teló
@@ -332,6 +361,7 @@ Vivir Sin Aire - Maná
 Volver, Volver - Vicente Fernández
 Vuelve - Ricky Martin
 Yo No Sé Mañana - Luis Enrique
+BAILE INoLVIDABLE - Bad Bunny
 
 💖 Ballads
 At Last - Etta James
@@ -363,6 +393,10 @@ Unchained Melody - Righteous Brothers
 Wonderful Tonight - Eric Clapton
 You Are So Beautiful - Joe Cocker
 Your Song - Elton John
+Camera - Ed Sheeran
+Let's Get Married - Miley Cyrus
+Ordinary - Alex Warren
+Risk It All - Bruno Mars
 
 🎷 Instrumentals / Jazz
 Europa - Santana
@@ -565,7 +599,7 @@ function inferPopularity(title: string, artist: string): number {
 
 export function parseSetlist(): Song[] {
   const songs: Song[] = []
-  const sections = rawSetlist.split(/(?=🎉|🎸|🎶|🎷|🌴|💖|🤠)/)
+  const sections = rawSetlist.split(/(?=🎉|✨|🎸|🎶|🎷|🍸|🌴|💖|🤠)/u)
 
   sections.forEach((section) => {
     if (!section.trim()) return
@@ -580,6 +614,12 @@ export function parseSetlist(): Song[] {
     if (headerLine.includes("Party Music / Top 40")) {
       sectionDefaults = {
         genres: ["Pop", "Top 40"],
+        moments: ["Party"],
+        tempo: "High",
+      }
+    } else if (headerLine.includes("Modern Pop")) {
+      sectionDefaults = {
+        genres: ["Modern Pop", "Pop"],
         moments: ["Party"],
         tempo: "High",
       }
@@ -599,6 +639,12 @@ export function parseSetlist(): Song[] {
       sectionDefaults = {
         genres: ["Jazz Standards"],
         moments: ["Ceremony", "Cocktail Hour", "Dinner"],
+        tempo: "Chill",
+      }
+    } else if (headerLine.includes("Cocktail Hour / Dinner")) {
+      sectionDefaults = {
+        genres: ["Cocktail Hour", "Pop"],
+        moments: ["Cocktail Hour", "Dinner"],
         tempo: "Chill",
       }
     } else if (headerLine.includes("Latin")) {
@@ -658,8 +704,20 @@ export function parseSetlist(): Song[] {
     })
   })
 
-  // Deduplicate by id
-  const uniqueSongs = songs.filter((song, index, self) => index === self.findIndex((s) => s.id === song.id))
+  // Drop repeats of the same song (same title and artist) listed in several sections,
+  // keeping the first. Different songs that share a title (e.g. "Crazy" by Aerosmith
+  // and by Patsy Cline) are all kept and given distinct IDs.
+  const seen = new Set<string>()
+  const usedIds = new Set<string>()
+  const uniqueSongs: Song[] = []
+  for (const song of songs) {
+    const key = `${song.id}|${createSlug(song.artist)}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    if (usedIds.has(song.id)) song.id = createSlug(`${song.title} ${song.artist}`)
+    usedIds.add(song.id)
+    uniqueSongs.push(song)
+  }
 
   return uniqueSongs
 }
