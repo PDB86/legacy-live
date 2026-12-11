@@ -12,6 +12,7 @@ export type Song = {
   language?: "English" | "Spanish" | "Bilingual" // infer for Latin list when clear
   notes?: string // optional
   popularity?: number // default 3; bump iconic songs to 4–5
+  sections?: string[] // song list sections it appears in, e.g. ["Standards", "Ballads"]
 }
 
 export type FilterState = {

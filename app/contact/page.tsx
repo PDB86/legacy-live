@@ -45,7 +45,7 @@ export default function ContactPage() {
     for (const key of ["name", "email", "phone", "eventDate", "venue"] as const) {
       submission.set(key, formData[key])
     }
-    submission.set("preferences", [formData.message, selectedSongDetails.length ? `Selected songs:\n${selectedSongDetails.map(song => `${song.title} - ${song.artist}`).join("\n")}` : ""].filter(Boolean).join("\n\n"))
+    submission.set("preferences", [formData.message, selectedSongDetails.length ? `Selected songs:\n${selectedSongDetails.map(song => (song.artist ? `${song.title} - ${song.artist}` : song.title)).join("\n")}` : ""].filter(Boolean).join("\n\n"))
     try {
       const response = await submitContactForm(submission)
       setResult(response)

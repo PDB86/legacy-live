@@ -324,7 +324,7 @@ A Dios le Pido - Juanes
 Ai Se Eu Te Pego - Michel Teló
 A Pedir Su Mano - Juan Luis Guerra
 Bailamos - Enrique Iglesias
-Besame Mucho
+Besame Mucho - Traditional Bolero
 Bidi Bidi Bom Bom - Selena
 Brujería - El Gran Combo
 Burbujas de Amor - Juan Luis Guerra
@@ -465,7 +465,7 @@ Wagon Wheel - Darius Rucker
 Want It Again - Thomas Rhett
 
 🎉 Special Dances
-Hora Traditional
+Hora Traditional - Hora Medley
 Macarena – Los Del Rio
 Locomotion - Little Eva
 Cha Cha Slide – Mr. C the Slide Man
@@ -606,7 +606,10 @@ export function parseSetlist(): Song[] {
 
     const lines = section.trim().split("\n")
     const headerLine = lines[0]
-    const songLines = lines.slice(1).filter((line) => /\s[-–—]\s/.test(line))
+    // Display name of the section, without its leading emoji (e.g. "Latin").
+    const sectionName = headerLine.replace(/^[^\p{L}\p{N}]+/u, "").trim()
+    // Every non-empty line is a song, even one missing its " - Artist" part.
+    const songLines = lines.slice(1).filter((line) => line.trim())
 
     // Determine section defaults
     let sectionDefaults: Partial<Song> = {}
@@ -682,11 +685,8 @@ export function parseSetlist(): Song[] {
 
     songLines.forEach((line) => {
       const match = line.match(/^(.+?)\s+[-–—]\s+(.+)$/)
-      if (!match) return
-
-      const [, title, artist] = match
-      const cleanTitle = title.trim()
-      const cleanArtist = artist.trim()
+      const cleanTitle = (match ? match[1] : line).trim()
+      const cleanArtist = match ? match[2].trim() : ""
 
       const song: Song = {
         id: createSlug(cleanTitle),
@@ -698,22 +698,29 @@ export function parseSetlist(): Song[] {
         tempo: sectionDefaults.tempo,
         language: sectionDefaults.language,
         popularity: inferPopularity(cleanTitle, cleanArtist),
+        sections: [sectionName],
       }
 
       songs.push(song)
     })
   })
 
-  // Drop repeats of the same song (same title and artist) listed in several sections,
-  // keeping the first. Different songs that share a title (e.g. "Crazy" by Aerosmith
-  // and by Patsy Cline) are all kept and given distinct IDs.
-  const seen = new Set<string>()
+  // A song listed in several sections (same title and artist) becomes one entry that
+  // shows in each of those sections. Different songs that share a title (e.g. "Crazy"
+  // by Aerosmith and by Patsy Cline) are kept separately with distinct IDs.
+  const byKey = new Map<string, Song>()
   const usedIds = new Set<string>()
   const uniqueSongs: Song[] = []
   for (const song of songs) {
     const key = `${song.id}|${createSlug(song.artist)}`
-    if (seen.has(key)) continue
-    seen.add(key)
+    const existing = byKey.get(key)
+    if (existing) {
+      for (const section of song.sections ?? []) {
+        if (!existing.sections?.includes(section)) existing.sections?.push(section)
+      }
+      continue
+    }
+    byKey.set(key, song)
     if (usedIds.has(song.id)) song.id = createSlug(`${song.title} ${song.artist}`)
     usedIds.add(song.id)
     uniqueSongs.push(song)

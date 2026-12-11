@@ -140,8 +140,14 @@ export default function SongListSection({ initialSongs }: SongListSectionProps) 
       groups[section] = []
     })
 
-    // Group filtered songs into sections
+    // Group filtered songs into sections. A song listed in several sections shows in each.
     filteredSongs.forEach((song) => {
+      const listedSections = (song.sections ?? []).filter((section) => groups[section])
+      if (listedSections.length > 0) {
+        listedSections.forEach((section) => groups[section].push(song))
+        return
+      }
+
       let assigned = false
 
       // Find the appropriate section for this song
@@ -191,8 +197,8 @@ export default function SongListSection({ initialSongs }: SongListSectionProps) 
   }, [filteredSongs, filters.sort])
 
   const filteredAndSortedSongs = useMemo(() => {
-    // Flatten all grouped songs for grid view and count display
-    return Object.values(groupedSongs).flat()
+    // Flatten all grouped songs for grid view and count display, listing each song once
+    return Array.from(new Set(Object.values(groupedSongs).flat()))
   }, [groupedSongs])
 
   const toggleFavorite = (songId: string) => {
@@ -218,7 +224,7 @@ export default function SongListSection({ initialSongs }: SongListSectionProps) 
 
   const copyFavorites = () => {
     const favoriteSongs = songs.filter((song) => favorites.includes(song.id))
-    const text = favoriteSongs.map((song) => `${song.title} - ${song.artist}`).join("\n")
+    const text = favoriteSongs.map((song) => (song.artist ? `${song.title} - ${song.artist}` : song.title)).join("\n")
     navigator.clipboard.writeText(text)
   }
 
@@ -433,18 +439,18 @@ export default function SongListSection({ initialSongs }: SongListSectionProps) 
                         <div
                           key={song.id}
                           className="group flex items-center px-4 py-3 hover:bg-charcoal-800/30 transition-colors min-h-[44px]"
-                          title={`${song.title} – ${song.artist}`}
+                          title={song.artist ? `${song.title} – ${song.artist}` : song.title}
                         >
                           <div className="flex-1 min-w-0 pr-3">
                             <div className="truncate sm:hidden text-sm leading-tight">
                               <div className="line-clamp-2 text-pretty">
                                 <span className="font-medium text-stone-50">{song.title}</span>
-                                <span className="text-stone-400 ml-1">– {song.artist}</span>
+                                {song.artist && <span className="text-stone-400 ml-1">– {song.artist}</span>}
                               </div>
                             </div>
                             <div className="hidden sm:block">
                               <span className="font-medium text-stone-50">{song.title}</span>
-                              <span className="text-stone-400 ml-2">– {song.artist}</span>
+                              {song.artist && <span className="text-stone-400 ml-2">– {song.artist}</span>}
                             </div>
                           </div>
 

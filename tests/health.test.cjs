@@ -76,6 +76,24 @@ test("setlist keeps typographic separators, hyphenated titles, and unique IDs", 
   assert.equal(new Set(songs.map(song => song.id)).size, songs.length)
 })
 
+test("every song line in the setlist shows in its section", () => {
+  const songs = load("lib/setlist-parser.ts").parseSetlist()
+  const raw = fs.readFileSync("lib/setlist-parser.ts", "utf8").split("const rawSetlist = `")[1].split("`")[0]
+  const component = fs.readFileSync("components/setlist-section.tsx", "utf8")
+  let section = null
+  for (const block of raw.replace(/\r\n/g, "\n").split(/\n\s*\n/)) {
+    const [header, ...lines] = block.trim().split("\n")
+    section = header.replace(/^[^\p{L}\p{N}]+/u, "").trim()
+    assert.ok(component.includes(`"${section}"`), `section "${section}" is missing from the song list display order`)
+    for (const line of lines.filter(line => line.trim())) {
+      const title = line.split(/\s+[-–—]\s+/)[0].trim()
+      assert.ok(songs.some(song => song.title === title && song.sections.includes(section)), `"${line}" is hidden from ${section}`)
+    }
+  }
+  assert.ok(songs.some(song => song.title === "Besame Mucho" && song.artist === "Traditional Bolero"))
+  assert.ok(songs.some(song => song.title === "Crazy" && song.artist === "Patsy Cline"))
+})
+
 test("literal image and video references resolve with exact filename case", () => {
   const available = new Set(fs.readdirSync("public"))
   const missing = []
